@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING
+}
+
+enum ApiKeyStatus {
+  ACTIVE
+  DISABLED
+  REVOKED
+}
+
+enum UpstreamStatus {
+  ACTIVE
+  INACTIVE
+  ERROR
+  COOLDOWN
+  DISABLED
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique @db.VarChar(191)
+  name         String      @db.VarChar(120)
+  passwordHash String      @db.VarChar(255)
+  role         UserRole    @default(USER)
+  status       UserStatus  @default(ACTIVE)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  lastLoginAt  DateTime?
+  apiKeys      ApiKey[]
+  sessions     Session[]
+  requests     ApiRequest[]
+  conversations Conversation[]
+  auditLogs    AuditLog[]
+  @@index([status, createdAt])
+}
+
+model ApiKey {
+  id         String        @id @default(cuid())
+  userId     String
+  label      String        @db.VarChar(80)
+  keyPrefix  String        @db.VarChar(32)
+  keyHash    String        @unique @db.VarChar(128)
+  status     ApiKeyStatus  @default(ACTIVE)
+  createdAt  DateTime      @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  disabledAt DateTime?
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requests   ApiRequest[]
+  @@index([userId, status])
+}
+
+model UpstreamKey {
+  id           String         @id @default(cuid())
+  slot         Int            @unique
+  label        String         @db.VarChar(80)
+  fingerprint  String         @db.VarChar(32)
+  status       UpstreamStatus @default(ACTIVE)
+  requestCount Int            @default(0)
+  errorCount   Int            @default(0)
+  lastUsedAt   DateTime?
+  cooldownUntil DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  requests     ApiRequest[]
+}
+
+model ApiRequest {
+  id             String   @id @default(cuid())
+  userId         String?
+  apiKeyId       String?
+  upstreamKeyId  String?
+  path           String   @db.VarChar(160)
+  model          String?  @db.VarChar(120)
+  statusCode     Int?
+  success        Boolean  @default(false)
+  promptTokens   Int      @default(0)
+  completionTokens Int    @default(0)
+  totalTokens    Int      @default(0)
+  durationMs     Int?
+  errorCode      String?  @db.VarChar(120)
+  createdAt      DateTime @default(now())
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  apiKey         ApiKey?      @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+  upstreamKey    UpstreamKey? @relation(fields: [upstreamKeyId], references: [id], onDelete: SetNull)
+  @@index([userId, createdAt])
+  @@index([success, createdAt])
+}
+
+model UsageLog {
+  id           String   @id @default(cuid())
+  userId       String?
+  requestId    String?
+  model        String?  @db.VarChar(120)
+  promptTokens Int      @default(0)
+  completionTokens Int  @default(0)
+  totalTokens  Int      @default(0)
+  createdAt    DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique @db.VarChar(128)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String   @db.VarChar(160)
+  messages  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  summaries ConversationSummary[]
+  @@index([userId, updatedAt])
+}
+
+model ConversationSummary {
+  id             String   @id @default(cuid())
+  conversationId String
+  summary        String   @db.Text
+  createdAt      DateTime @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  @@index([conversationId, createdAt])
+}
+
+model Model {
+  id          String   @id @default(cuid())
+  modelId     String   @unique @db.VarChar(120)
+  displayName String   @db.VarChar(160)
+  provider    String   @db.VarChar(120)
+  capabilities Json
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique @db.VarChar(120)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String   @db.VarChar(120)
+  target    String?  @db.VarChar(160)
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([createdAt])
+}

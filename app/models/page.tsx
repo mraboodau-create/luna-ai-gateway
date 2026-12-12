@@ -1,0 +1,2 @@
+import { AppShell } from "@/components/AppShell";
+export default function ModelsPage() { return <AppShell title="النماذج" eyebrow="MODEL CATALOG"><div className="panel"><div className="eyebrow">AVAILABLE MODELS</div><h3>النموذج الافتراضي</h3><p className="muted">يُقرأ النموذج من إعداد الخادم ولا تُفترض قدرات غير مدعومة من المزود. استخدم Playground للتحقق من الاستجابة الفعلية.</p><div className="notice">سيظهر النموذج المكوّن في البيئة هنا بعد الاتصال بقاعدة البيانات.</div></div></AppShell>; }

@@ -1,0 +1,2 @@
+import { AppShell } from "@/components/AppShell";
+export default function AnalyticsPage() { return <AppShell title="Usage & Analytics" eyebrow="TELEMETRY"><div className="panel"><div className="eyebrow">DAILY · WEEKLY · MONTHLY</div><h3>استهلاكك التشغيلي</h3><p className="muted">تُحفظ سجلات الاستخدام لكل طلب مع عدد التوكنات عندما يعيدها المزود. ستظهر الرسوم بعد أول طلب ناجح.</p><div className="mini-chart" style={{ height: 180 }}><i /><i /><i /><i /><i /><i /><i /><i /></div></div></AppShell>; }

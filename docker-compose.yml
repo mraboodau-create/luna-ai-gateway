@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: luna
+      MYSQL_USER: luna
+      MYSQL_PASSWORD: change-me
+      MYSQL_ROOT_PASSWORD: change-root-me
+    volumes:
+      - luna_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pchange-root-me"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - luna_redis:/data
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: mysql://luna:change-me@db:3306/luna
+      REDIS_URL: redis://redis:6379
+      LUNA_UPSTREAM_BASE_URL: ${LUNA_UPSTREAM_BASE_URL}
+      LUNA_UPSTREAM_MODEL: ${LUNA_UPSTREAM_MODEL}
+      LUNA_UPSTREAM_KEY_01: ${LUNA_UPSTREAM_KEY_01}
+      LUNA_UPSTREAM_KEY_02: ${LUNA_UPSTREAM_KEY_02}
+      LUNA_UPSTREAM_KEY_03: ${LUNA_UPSTREAM_KEY_03}
+      LUNA_UPSTREAM_KEY_04: ${LUNA_UPSTREAM_KEY_04}
+      LUNA_UPSTREAM_KEY_05: ${LUNA_UPSTREAM_KEY_05}
+      LUNA_SESSION_SECRET: ${LUNA_SESSION_SECRET}
+      LUNA_ENCRYPTION_SECRET: ${LUNA_ENCRYPTION_SECRET}
+      LUNA_ADMIN_EMAIL: ${LUNA_ADMIN_EMAIL}
+      LUNA_ADMIN_PASSWORD: ${LUNA_ADMIN_PASSWORD}
+
+volumes:
+  luna_mysql:
+  luna_redis:

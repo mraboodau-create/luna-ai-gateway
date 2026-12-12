@@ -1,0 +1,2 @@
+import { AppShell } from "@/components/AppShell";
+export default function LogsPage() { return <AppShell title="Request Logs" eyebrow="AUDITABLE ACTIVITY"><div className="panel"><div className="eyebrow">REQUEST HISTORY</div><h3>كل طلب، بإشارة واضحة.</h3><p className="muted">تظهر هنا المسارات، الحالة، الزمن، والنموذج دون Authorization headers أو محتوى الرسائل الحساسة.</p><div className="empty-state"><p>لا توجد سجلات لعرضها بعد.</p></div></div></AppShell>; }

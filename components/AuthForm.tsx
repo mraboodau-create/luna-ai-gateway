@@ -1,0 +1,12 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
+
+export function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const router = useRouter();
+  const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent) { event.preventDefault(); setBusy(true); setError(""); const response = await fetch(`/api/auth/${mode}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, email, password }) }); const data = await response.json(); setBusy(false); if (!response.ok) { setError(data.error || "حدث خطأ غير متوقع"); return; } router.push("/dashboard"); router.refresh(); }
+  return <div className="auth-wrap"><div className="auth-card"><Link href="/" className="brand auth-brand"><span className="brand-mark">◐</span><span>LUNA</span><small>AI GATEWAY</small></Link><div className="eyebrow">MADE BY ABOZAID</div><h1>{mode === "login" ? "عودة إلى المدار" : "أنشئ حسابك"}</h1><p className="muted">{mode === "login" ? "أدخل بياناتك للوصول إلى بوابة API." : "ابدأ بطبقة API موحّدة وآمنة لمشاريعك."}</p><form onSubmit={submit} className="form-stack">{mode === "register" && <label>الاسم<input value={name} onChange={(e) => setName(e.target.value)} placeholder="اسمك" required /></label>}<label>البريد الإلكتروني<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="you@example.com" required /></label><label>كلمة المرور<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="10 محارف على الأقل" minLength={mode === "register" ? 10 : 1} required /></label>{error && <div className="form-error">{error}</div>}<button className="primary-button" disabled={busy}>{busy ? "جارٍ التحقق…" : mode === "login" ? "تسجيل الدخول" : "إنشاء الحساب"}</button></form><div className="auth-links">{mode === "login" ? <><span>ليس لديك حساب؟</span><Link href="/register">إنشاء حساب</Link><Link href="/forgot-password">نسيت كلمة المرور؟</Link></> : <><span>لديك حساب؟</span><Link href="/login">تسجيل الدخول</Link></>}</div></div><div className="auth-orbit"><div className="orbit-ring ring-one" /><div className="orbit-ring ring-two" /><div className="orbit-core">LUNA<span>API GATEWAY</span></div></div></div>;
+}
